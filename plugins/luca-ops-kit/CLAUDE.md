@@ -48,15 +48,17 @@ When triggered, the response must render this widget verbatim before continuing 
 `★ rule-update ─────────────────────────────────`
 Error class: <name the class, not the instance>
 Rule: <imperative sentence preventing all instances>
-Scope: <file to edit, e.g. plugins/<name>/CLAUDE.md | skill <name> | hook <name> | structural (tool/code change needed)>
-Edit: <the Edit tool call follows in this same response; machine-enforced: the widget alone without an actual Edit tool call will not pass the Stop hook. If Scope = structural, propose the structural fix and ask before coding.>
+Scope: <the current project's CLAUDE.md, docs or memory by default | skill <name> | hook <name> | structural (tool/code change, or global wording to propose)>
+Edit: <the Edit tool call follows in this same response; machine-enforced: the widget alone without an actual Edit tool call will not pass the Stop hook. If Scope = structural, propose the fix and ask before changing anything.>
 `─────────────────────────────────────────────────`
+
+**Where the rule goes.** The current project: its CLAUDE.md, docs or memory. A global file (~/.claude/CLAUDE.md, global rules, hooks, skills, plugin instructions) is changed only if the rule and its examples make sense in an unrelated project, and only after the user has seen the exact text and said yes. Until then, use `Scope: structural` and show the proposed text.
 
 Then append one line to `~/.claude/error-log.md`: `YYYY-MM-DD | <error class> | <file edited or "structural-proposed">`. Create the file if absent. If a rule of this class already exists and was violated, the Edit must tighten it (more explicit triggers, fewer escape hatches), not restate it.
 
 Forbidden evasions (each is a rule violation):
 - "the fix is behavioural", "I'll be more careful", "noted for next time", "added to task list", "will remember"
-- Asking permission to apply the fix to a rule file
+- Asking permission to apply the fix to a file in the current project
 - Deferring the Edit to a later turn
 
 One-off escape valve: if the error is genuinely unpredictable and not a class (single typo, no pattern), say so explicitly in one sentence of why no rule applies. Silent skipping is non-compliance.

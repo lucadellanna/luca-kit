@@ -67,7 +67,9 @@ has_escape = any(p in last_text.lower() for p in escape_phrases)  # check raw: e
 has_widget = bool(re.search(r"`★\s*rule-update\s*─+`[\s\S]+?`─+`", last_text))
 
 rule_patterns = [r"CLAUDE\.md$", r"SKILL\.md$", r"/hooks/.*\.(sh|py|md)$",
-                 r"code-review-checklist\.md$", r"/commands/.*\.md$"]
+                 r"code-review-checklist\.md$", r"/commands/.*\.md$",
+                 # A project's own docs and memory: the default home for a rule.
+                 r"/docs/.*\.md$", r"/memory/[^/]+\.md$"]
 error_log_re = re.compile(r"error-log\.md")
 
 has_rule_edit = False
@@ -119,11 +121,12 @@ reason = (
     "`★ rule-update ─────────────────────────────────`\n"
     "Error class: <name the class, not the instance>\n"
     "Rule: <imperative sentence preventing all instances>\n"
-    "Scope: <file to edit, e.g. plugins/<name>/CLAUDE.md | skill <name> | hook <name> | structural (tool/code change needed)>\n"
-    "Edit: <the Edit tool call follows in this same response; machine-enforced: the widget alone without an actual Edit tool call will not pass the Stop hook. If Scope = structural, propose the structural fix and ask before coding.>\n"
+    "Scope: <the current project's CLAUDE.md, docs or memory by default | skill <name> | hook <name> | structural (tool/code change, or global wording to propose)>\n"
+    "Edit: <the Edit tool call follows in this same response; machine-enforced: the widget alone without an actual Edit tool call will not pass the Stop hook. If Scope = structural, propose the fix and ask before changing anything.>\n"
     "`─────────────────────────────────────────────────`\n\n"
     "Then append one line to ~/.claude/error-log.md: 'YYYY-MM-DD | <class> | <file>'. "
     "If genuinely a one-off (no class applies), say so explicitly. "
+    "Where the rule goes: the current project. A global file (~/.claude/CLAUDE.md, global rules, hooks, skills, plugin instructions) is changed only if the rule and its examples make sense in an unrelated project, and only after the user has seen the exact text and said yes. "
     "Full contract: plugins/luca-ops-kit/CLAUDE.md."
 )
 print(json.dumps({"decision": "block", "reason": reason}))
