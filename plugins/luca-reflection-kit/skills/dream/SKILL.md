@@ -3,8 +3,8 @@ name: dream
 description: >
   Use this skill when the user says "dream", "/dream", or asks to surface
   cross-session patterns, prune the rule corpus, or review what /reflect
-  has accumulated across sessions. Mines reflect logs and optional sources
-  (error log, code-review checklist) for patterns visible only across
+  has accumulated across sessions. Mines reflect logs and the optional
+  error log for patterns visible only across
   sessions, proposes a small ranked list of pruning or consolidation
   actions, and applies only what the user confirms.
 version: 0.2.0
@@ -59,7 +59,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/migrate-log.py" "$LOG" "$SINCE"
 
 The script emits a JSON array of records, each shaped `{date, applied, asked_accepted, asked_rejected, hints, historical}`. Schemas 1, 2, and 3 are normalized; unknown schemas are silently skipped. Hold the array in working memory.
 
-## Step 4: Load rule corpus and optional sources
+## Step 4: Load rules and the optional error log
 
 ```bash
 cat .claude/memory/MEMORY.md 2>/dev/null
@@ -68,7 +68,6 @@ cat ~/.claude/CLAUDE.md 2>/dev/null
 cat ~/.claude/MEMORY.md 2>/dev/null
 cat "${CLAUDE_PLUGIN_ROOT}/CLAUDE.md" 2>/dev/null
 test -f ~/.claude/error-log.md && cat ~/.claude/error-log.md
-test -f ~/.claude/code-review-checklist.md && cat ~/.claude/code-review-checklist.md
 ```
 
 Hold each output separately in working memory. Optional sources skipped silently if absent.
@@ -98,10 +97,6 @@ Produce candidates. A candidate is `{key, pattern, evidence}` where `key` is a s
 6. **Recurring error class**: parse error-class names from the error log. ≥ 3 occurrences within the window emit a candidate.
 7. **Structural-proposed unaged**: each error-log entry with file `structural-proposed` older than 14 days, with no matching rule update in the rule corpus, emits a candidate.
 
-### From checklist (only if loaded)
-
-Deterministic detection of stale or duplicate checklist items is too brittle. Pass all checklist items as raw input to Step 7; the analysis step judges them.
-
 ## Step 6: Suppress previously-rejected candidates
 
 If `~/.claude/dream-logs/${SLUG}.jsonl` exists, read it. Each line is `{date, candidates: [{key, outcome, ...}]}`.
@@ -110,7 +105,7 @@ For each candidate from Step 5: if its `key` appears in a past dream log entry w
 
 ## Step 7: Analyze inline
 
-Examine the surviving candidates and the rule corpus. If `$QMD_AVAILABLE`, for each candidate run a targeted semantic search before composing the action:
+Exclude the shared code review checklist from all proposed changes. Examine the surviving candidates and the rule corpus. If `$QMD_AVAILABLE`, for each candidate run a targeted semantic search before composing the action:
 
 ```
 mcp__qmd__query with searches=[{type:"vec", query:"<candidate pattern text>"}], intent="existing rule, skill, or memory entry covering this concept"
@@ -123,8 +118,6 @@ For each candidate (or near-duplicate cluster):
 - Choose an action: `delete`, `rewrite`, `merge`, `escalate` (project rule → global rule), or `drop` (your judgment: not actually a problem).
 - Compose the exact text the action will produce (target file path + new content, or the line to delete).
 - Estimate impact: `high`, `medium`, or `low`, based on recurrence count and severity.
-
-For raw checklist input (Step 5, third group), judge each item: stale (no matching reflect-log finding) → propose `delete`; duplicate (overlaps another item) → propose `merge` with the exact merged text.
 
 ## Step 8: Render and ask
 
