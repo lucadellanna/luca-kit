@@ -24,5 +24,4 @@ Runtime instructions active in every session where this plugin is installed.
 
 ## Code review checklist
 
-`review-loop` reads from `~/.claude/code-review-checklist.md` (Lens B). This is a personal, per-user corpus that accumulates over time as Codex flags new bug classes. It is not shipped with the plugin. If the file does not exist, `review-loop` creates it empty on first use. Format: one line per pattern, `- <what to check>: <why it matters>`.
-
+Treat ~/.claude/code-review-checklist.md as an optional, read-only reference during reviews. Leave maintenance to explicit user requests.

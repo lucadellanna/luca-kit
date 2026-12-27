@@ -22,7 +22,7 @@ Surface multi-session patterns that single-session reflection cannot see, and he
 ## Required signals when optional sources are present
 
 10. Patterns in `~/.claude/error-log.md` when the file exists: recurring error classes, and structural fixes proposed but not landed.
-11. Hygiene issues in `~/.claude/code-review-checklist.md` when the file exists: stale items and duplicates.
+11. Leave the shared review checklist unchanged.
 12. When any optional source is absent, the skill proceeds silently without it.
 
 ## Constraints
